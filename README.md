@@ -1,10 +1,12 @@
 # Aegis Note Locker
 
-Protect note content locally with the existing password-based encryption workflow.
+Encrypt Markdown note bodies or selected frontmatter values locally with a password.
 
 ## Use
 
-Install or update the plugin through Obsidian Community plugins, enable it, and open its settings. Use the existing plugin commands for the selected note, text or files. Existing preferences and local recovery records are retained.
+Install or update Aegis Note Locker through Obsidian Community plugins and enable it. To protect a note for the first time, connect your Constance account and set a **Session password** in the plugin settings. Keep the encryption password so you can unlock the note later.
+
+Open a Markdown note and run **Lock current note** or **Lock selected frontmatter properties** from the command palette. A locked note body leaves its file path and frontmatter visible. Protected frontmatter values leave their property names visible. Use **Unlock current note** with the original encryption password to restore the content.
 
 ## Account and billing
 
@@ -24,8 +26,8 @@ Uncertain older billing records are retained and are never replayed as new v2 ch
 
 Preserve edits to locked notes, bind protection work to the original session, and restore saved backups safely.
 
-Requires Obsidian 1.5.0 or later. [GitHub releases](https://github.com/tutivsoft-com/tool-app-Obsidian-Aegis-Note-Locker/releases).
+Requires Obsidian 1.5.0 or later. [GitHub release 3.3.78](https://github.com/tutivsoft-com/tool-app-Obsidian-Aegis-Note-Locker/releases/tag/3.3.78).
 
 ## Support
 
-Use the plugin's Help or Open documentation command and the support links in its manifest. For a billing problem, retain the original purchase or operation identity and use the account portal. Do not share passwords or session tokens.
+Open **Help** in the plugin settings or run **Open documentation** from the command palette. For a billing problem, keep the original purchase or operation ID and open the account portal. Share only the ID and details needed to describe the issue. [Constance account portal](https://app.tutivsoft.com).
