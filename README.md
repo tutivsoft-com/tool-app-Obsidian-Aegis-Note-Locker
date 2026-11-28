@@ -20,6 +20,10 @@ Account requests send authentication and billing information to Constance. Passw
 
 Uncertain older billing records are retained and are never replayed as new v2 charges. Connect the original account and contact support if an earlier operation needs recovery.
 
+## Release 3.3.80
+
+Improves desktop status and settings feedback. Preserves note bodies at the frontmatter boundary. [Release on GitHub](https://github.com/tutivsoft-com/tool-app-Obsidian-Aegis-Note-Locker/releases/tag/3.3.80).
+
 ## Version 3.3.78
 
 Preserve edits to locked notes, bind protection work to the original session, and restore saved backups safely.
