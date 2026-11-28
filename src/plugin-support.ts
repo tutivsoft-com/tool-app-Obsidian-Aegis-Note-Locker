@@ -239,15 +239,6 @@ diagnostics.failure("plugin-support.rejected_2", rejectedError1); state.flowWelc
   }
 
   addHelpSetting(containerEl: HTMLElement): void {
-    queueMicrotask(() => {
-      try {
-        if (!containerEl.isConnected) return;
-        containerEl.querySelector('.app-version-footer')?.remove();
-        const footer = containerEl.createDiv({cls: 'app-version-footer', text: 'Version ' + this.plugin.manifest.version});
-        footer.style.cssText = 'font-size:0.8em;opacity:0.65;text-align:center;margin-top:12px';
-      } catch { /* Version display cannot interrupt settings. */ }
-    });
-
     new Setting(containerEl).setName("Show automatic windows")
       .setDesc("Open queue, progress, result, and welcome windows automatically. Off by default; status messages remain visible.")
       .addToggle(toggle => toggle.setValue(this.automaticWindowsEnabled()).onChange(async enabled => {

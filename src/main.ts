@@ -49,7 +49,6 @@ try {
 diagnosticStartupEnd = diagnostics?.start?.("startup.initialize") ?? (() => {});
 
     await initializeBilling(this);
-    if (this.settings.showStatusBar) this.statusBar = this.addStatusBarItem();
     this.addRibbonIcon("lock", "Aegis: Lock current note", () => diagnostics.guard("main.event_1", () => (void diagnostics.guard("main.background_2", () => (this.lockCurrentNote())))));
     this.addCommand({ id: "lock-current-note", name: "Lock current note", callback: () => this.lockCurrentNote() });
     this.addCommand({ id: "unlock-current-note", name: "Unlock current note", callback: () => this.unlockCurrentNote() });
@@ -128,12 +127,17 @@ return diagnostics.guard("main.timer_8", () => {
 
   updateStatusBar(): void {
     if (!this.settings.showStatusBar) { this.statusBar?.setText(""); return; }
+    const statusBar = this.statusBar ??= this.addStatusBarItem();
     const file = this.currentFile();
-    if (!file || !isMarkdown(file)) { this.statusBar?.setText("Aegis: no note"); return; }
+    if (!file || !isMarkdown(file)) { statusBar.setText("Aegis: no note"); return; }
     void diagnostics.guard("main.background_10", () => (this.app.vault.read(file).then((content) => {
+      if (!this.settings.showStatusBar || this.currentFile() !== file) return;
       const record = asRecord(parseMarkdown(content).frontmatter[AEGIS_KEY]);
-      this.statusBar?.setText(record?.mode === "note" ? "Aegis: body locked" : record?.mode === "properties" ? "Aegis: properties protected" : "Aegis: unlocked");
-    }).catch((rejectedError1) => { diagnostics.failure("main.rejected_2", rejectedError1); return (this.statusBar?.setText("Aegis: unavailable")); })));
+      statusBar.setText(record?.mode === "note" ? "Aegis: body locked" : record?.mode === "properties" ? "Aegis: properties protected" : "Aegis: unlocked");
+    }).catch((error) => {
+      diagnostics.failure("main.rejected_2", error);
+      if (this.settings.showStatusBar && this.currentFile() === file) statusBar.setText("Aegis: unavailable");
+    })));
   }
 
   private addFileMenuItems(menu: Menu, file: TAbstractFile): void {
@@ -569,6 +573,7 @@ try {
       const committed = await this.app.vault.read(file);
       if (committed !== next) throw new Error("Committed file verification failed.");
       if (recordUndo && generation === this.sessionGeneration) this.undoRecord = { createdAt: Date.now(), entries: [{ path: file.path, original: expected, resulting: next }] };
+      if (this.statusBar && this.currentFile() === file) this.updateStatusBar();
     } catch (error) {
 diagnostics.failure("main.caught_32", error);
       if (await this.app.vault.adapter.exists(tempPath)) await this.app.vault.adapter.remove(tempPath).catch((rejectedError3) => { diagnostics.failure("main.rejected_4", rejectedError3); return (undefined); });

@@ -1500,6 +1500,7 @@ function addBillingAccountSettings(containerEl, adapter) {
   if (firstHeading == null ? void 0 : firstHeading.nextSibling) containerEl.insertBefore(section, firstHeading.nextSibling);
   else containerEl.prepend(section);
   queueMicrotask(() => {
+    if (section.parentElement !== containerEl) return;
     const candidates = Array.from(containerEl.querySelectorAll(":scope > .setting-item"));
     for (const item of candidates) {
       const label2 = item.textContent || "";
@@ -1508,8 +1509,8 @@ function addBillingAccountSettings(containerEl, adapter) {
     for (const summary of Array.from(containerEl.querySelectorAll('[class*="credit"][class*="summary"], [class*="balance"][class*="summary"]'))) {
       if (!section.contains(summary)) section.appendChild(summary);
     }
+    applySettingsLayout(containerEl, adapter.appId, adapter.appVersion);
   });
-  queueMicrotask(() => applySettingsLayout(containerEl, adapter.appId, adapter.appVersion));
 }
 async function showAccountWelcome(plugin, state, persist) {
   var _a, _b, _c, _d, _e;
@@ -1883,7 +1884,12 @@ async function decryptText(envelope, password) {
       { name: "AES-GCM", iv: source(base64ToBytes(envelope.iv)) },
       key,
       source(ciphertextAndTag)
-    );
+    ).catch((error) => {
+      if (!error || typeof error !== "object" || !("name" in error) || error.name !== "OperationError") throw error;
+      const failure = new Error("The password was incorrect or the encrypted record is damaged.");
+      Object.defineProperty(failure, "cause", { value: error, configurable: true });
+      throw failure;
+    });
     return await new TextDecoder().decode(plaintext);
   } catch (diagnosticError3) {
     (_e = (_d = diagnostics) == null ? void 0 : _d.failure) == null ? void 0 : _e.call(_d, "crypto.decryptText", diagnosticError3);
@@ -1912,9 +1918,9 @@ init_diagnostics();
 var import_obsidian4 = require("obsidian");
 var AEGIS_KEY = "aegis";
 function parseMarkdown(content) {
-  const match = content.match(/^---\r?\n([\s\S]*?)\r?\n---\r?\n?/);
+  const match = content.match(/^---[ \t]*\r?\n(?:([\s\S]*?)\r?\n)?---[ \t]*(?:\r?\n|$)/);
   if (!match) return { frontmatter: {}, body: content, hasFrontmatter: false };
-  const parsed = (0, import_obsidian4.parseYaml)(match[1]);
+  const parsed = match[1] ? (0, import_obsidian4.parseYaml)(match[1]) : void 0;
   return {
     frontmatter: parsed && typeof parsed === "object" && !Array.isArray(parsed) ? parsed : {},
     body: content.slice(match[0].length),
@@ -2968,16 +2974,6 @@ var PluginSupport = class {
     return ((_a = this.plugin.settings) == null ? void 0 : _a.autoShowOperationWindows) === true;
   }
   addHelpSetting(containerEl) {
-    queueMicrotask(() => {
-      var _a;
-      try {
-        if (!containerEl.isConnected) return;
-        (_a = containerEl.querySelector(".app-version-footer")) == null ? void 0 : _a.remove();
-        const footer = containerEl.createDiv({ cls: "app-version-footer", text: "Version " + this.plugin.manifest.version });
-        footer.style.cssText = "font-size:0.8em;opacity:0.65;text-align:center;margin-top:12px";
-      } catch (e) {
-      }
-    });
     new import_obsidian12.Setting(containerEl).setName("Show automatic windows").setDesc("Open queue, progress, result, and welcome windows automatically. Off by default; status messages remain visible.").addToggle((toggle) => toggle.setValue(this.automaticWindowsEnabled()).onChange(async (enabled2) => {
       const host = this.plugin;
       const previous = host.settings.autoShowOperationWindows;
@@ -3138,7 +3134,6 @@ var AegisNoteLockerPlugin = class extends import_obsidian13.Plugin {
       diagnosticStartupEnd = (_f = (_e = (_d = diagnostics) == null ? void 0 : _d.start) == null ? void 0 : _e.call(_d, "startup.initialize")) != null ? _f : (() => {
       });
       await initializeBilling(this);
-      if (this.settings.showStatusBar) this.statusBar = this.addStatusBarItem();
       this.addRibbonIcon("lock", "Aegis: Lock current note", () => diagnostics.guard("main.event_1", () => void diagnostics.guard("main.background_2", () => this.lockCurrentNote())));
       this.addCommand({ id: "lock-current-note", name: "Lock current note", callback: () => this.lockCurrentNote() });
       this.addCommand({ id: "unlock-current-note", name: "Unlock current note", callback: () => this.unlockCurrentNote() });
@@ -3255,19 +3250,19 @@ var AegisNoteLockerPlugin = class extends import_obsidian13.Plugin {
       (_a = this.statusBar) == null ? void 0 : _a.setText("");
       return;
     }
+    const statusBar = (_b = this.statusBar) != null ? _b : this.statusBar = this.addStatusBarItem();
     const file = this.currentFile();
     if (!file || !isMarkdown(file)) {
-      (_b = this.statusBar) == null ? void 0 : _b.setText("Aegis: no note");
+      statusBar.setText("Aegis: no note");
       return;
     }
     void diagnostics.guard("main.background_10", () => this.app.vault.read(file).then((content) => {
-      var _a2;
+      if (!this.settings.showStatusBar || this.currentFile() !== file) return;
       const record = asRecord(parseMarkdown(content).frontmatter[AEGIS_KEY]);
-      (_a2 = this.statusBar) == null ? void 0 : _a2.setText((record == null ? void 0 : record.mode) === "note" ? "Aegis: body locked" : (record == null ? void 0 : record.mode) === "properties" ? "Aegis: properties protected" : "Aegis: unlocked");
-    }).catch((rejectedError1) => {
-      var _a2;
-      diagnostics.failure("main.rejected_2", rejectedError1);
-      return (_a2 = this.statusBar) == null ? void 0 : _a2.setText("Aegis: unavailable");
+      statusBar.setText((record == null ? void 0 : record.mode) === "note" ? "Aegis: body locked" : (record == null ? void 0 : record.mode) === "properties" ? "Aegis: properties protected" : "Aegis: unlocked");
+    }).catch((error) => {
+      diagnostics.failure("main.rejected_2", error);
+      if (this.settings.showStatusBar && this.currentFile() === file) statusBar.setText("Aegis: unavailable");
     }));
   }
   addFileMenuItems(menu, file) {
@@ -3874,6 +3869,7 @@ var AegisNoteLockerPlugin = class extends import_obsidian13.Plugin {
         const committed = await this.app.vault.read(file);
         if (committed !== next) throw new Error("Committed file verification failed.");
         if (recordUndo && generation === this.sessionGeneration) this.undoRecord = { createdAt: Date.now(), entries: [{ path: file.path, original: expected, resulting: next }] };
+        if (this.statusBar && this.currentFile() === file) this.updateStatusBar();
       } catch (error) {
         diagnostics.failure("main.caught_32", error);
         if (await this.app.vault.adapter.exists(tempPath)) await this.app.vault.adapter.remove(tempPath).catch((rejectedError3) => {

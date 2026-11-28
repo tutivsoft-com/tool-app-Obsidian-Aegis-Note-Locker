@@ -138,7 +138,12 @@ try {
     { name: "AES-GCM", iv: source(base64ToBytes(envelope.iv)) },
     key,
     source(ciphertextAndTag),
-  );
+  ).catch((error: unknown) => {
+    if (!error || typeof error !== "object" || !("name" in error) || error.name !== "OperationError") throw error;
+    const failure = new Error("The password was incorrect or the encrypted record is damaged.");
+    Object.defineProperty(failure, "cause", { value: error, configurable: true });
+    throw failure;
+  });
   return await (new TextDecoder().decode(plaintext));
 
 } catch (diagnosticError3) { diagnostics?.failure?.("crypto.decryptText", diagnosticError3); throw diagnosticError3; } finally { diagnosticEnd3(); }

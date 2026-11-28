@@ -10,9 +10,9 @@ export interface ParsedMarkdown {
 export const AEGIS_KEY = "aegis";
 
 export function parseMarkdown(content: string): ParsedMarkdown {
-  const match = content.match(/^---\r?\n([\s\S]*?)\r?\n---\r?\n?/);
+  const match = content.match(/^---[ \t]*\r?\n(?:([\s\S]*?)\r?\n)?---[ \t]*(?:\r?\n|$)/);
   if (!match) return { frontmatter: {}, body: content, hasFrontmatter: false };
-  const parsed = parseYaml(match[1]);
+  const parsed = match[1] ? parseYaml(match[1]) : undefined;
   return {
     frontmatter: parsed && typeof parsed === "object" && !Array.isArray(parsed) ? parsed as Record<string, unknown> : {},
     body: content.slice(match[0].length),

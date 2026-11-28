@@ -498,6 +498,7 @@ diagnostics.failure("constance-account.rejected_2", rejectedError1);})));
   if (firstHeading?.nextSibling) containerEl.insertBefore(section, firstHeading.nextSibling);
   else containerEl.prepend(section);
   queueMicrotask(() => {
+    if (section.parentElement !== containerEl) return;
     const candidates = Array.from(containerEl.querySelectorAll(":scope > .setting-item"));
     for (const item of candidates) {
       const label = item.textContent || "";
@@ -506,8 +507,8 @@ diagnostics.failure("constance-account.rejected_2", rejectedError1);})));
     for (const summary of Array.from(containerEl.querySelectorAll('[class*="credit"][class*="summary"], [class*="balance"][class*="summary"]'))) {
       if (!section.contains(summary)) section.appendChild(summary);
     }
+    applySettingsLayout(containerEl, adapter.appId, adapter.appVersion);
   });
-  queueMicrotask(() => applySettingsLayout(containerEl, adapter.appId, adapter.appVersion));
 }
 
 /** A single welcome with an actionable setup link; account guidance stays in settings until connected. */
