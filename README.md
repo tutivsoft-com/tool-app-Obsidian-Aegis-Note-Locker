@@ -2,9 +2,9 @@
 
 Protect note content locally with the existing password-based encryption workflow.
 
-## Preparing version 3.3.83
+## Release 3.3.83
 
-Preserves useful encryption error details without repeating reports for the same failure. Local build and tests passed. Community publication is pending.
+Preserves useful encryption error details without repeating reports for the same failure. Local build and tests passed. [Published on GitHub](https://github.com/tutivsoft-com/tool-app-Obsidian-Aegis-Note-Locker/releases/tag/3.3.83) and confirmed in Obsidian Community on 4 December 2026.
 
 ## Use
 
