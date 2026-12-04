@@ -2,6 +2,10 @@
 
 Protect note content locally with the existing password-based encryption workflow.
 
+## Preparing version 3.3.83
+
+Preserves useful encryption error details without repeating reports for the same failure. Local build and tests passed. Community publication is pending.
+
 ## Use
 
 Install or update the plugin through Obsidian Community plugins, enable it, and open its settings. Use the existing plugin commands for the selected note, text or files. Existing preferences and local recovery records are retained.
@@ -20,7 +24,7 @@ Account requests send authentication and billing information to Constance. Passw
 
 Uncertain older billing records are retained and are never replayed as new v2 charges. Connect the original account and contact support if an earlier operation needs recovery.
 
-## Release 3.3.80
+## Earlier release 3.3.80
 
 Improves desktop status and settings feedback. Preserves note bodies at the frontmatter boundary. [Release on GitHub](https://github.com/tutivsoft-com/tool-app-Obsidian-Aegis-Note-Locker/releases/tag/3.3.80).
 
