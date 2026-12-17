@@ -8,7 +8,11 @@ Preserves useful encryption error details without repeating reports for the same
 
 ## Use
 
-Install or update the plugin through Obsidian Community plugins, enable it, and open its settings. Use the existing plugin commands for the selected note, text or files. Existing preferences and local recovery records are retained.
+Install or update the plugin through Obsidian Community plugins, enable it, and open its settings. Enter a session password and choose **Set for session**. Keep a separate copy of the password somewhere safe. Aegis cannot recover it.
+
+Open a Markdown note and run **Lock current note** to protect its body. The path and frontmatter stay visible. To protect individual values, choose **Advanced** in settings, enter the top-level names under **Protected properties**, then run **Lock selected frontmatter properties**. Leaving the field empty selects all eligible properties. For multiple notes, use the folder or file selection menu.
+
+Use **Unlock current note** with the original password to restore protected content. **Lock now (clear session)** clears the password from memory. It does not encrypt open notes.
 
 ## Account and billing
 
@@ -17,6 +21,8 @@ Connect your Constance account in plugin settings. If you create an account, con
 Current paid names, descriptions, prices, currencies and included units come from the payment provider through Constance. Refresh the displayed offers before buying. If current pricing cannot be verified, buying is unavailable. Only canonical payment fulfillment grants credits. A completed purchase stays saved until the refreshed balance is saved and acknowledged. Pending requests retain their original identity after a retry or restart. Account and Buy credits use separate theme-aware sections with standard Obsidian controls. Balance summaries stay with Account. Purchase progress and elapsed time appear directly below the offers. Automatic checks begin after three seconds, then every five seconds for up to five minutes. Check payment and Cancel current purchase are the only purchase-status actions. Completion requires canonical fulfillment, a saved refreshed balance and acknowledgement of the original purchase. A browser return or timer does not grant credits.
 
 New purchases use Paddle and USD. Existing historical purchases retain their original provider. No payment credentials are bundled in the plugin.
+
+In 3.3.83, **Check payment** can say "Purchase status checked" when the service is unavailable or returns no status. This message does not confirm payment. Keep the existing purchase, retry later and check your balance before buying again. See the [offline test results](docs/ui-verification/2026-12-17-3.3.83/README.md).
 
 ## Privacy and recovery
 
@@ -36,4 +42,4 @@ Requires Obsidian 1.5.0 or later. [GitHub releases](https://github.com/tutivsoft
 
 ## Support
 
-Use the plugin's Help or Open documentation command and the support links in its manifest. For a billing problem, retain the original purchase or operation identity and use the account portal. Do not share passwords or session tokens.
+Choose **Open Help** in plugin settings or run **Open documentation** from the command palette. For a billing problem, retain the original purchase or operation identity and use the account portal. Do not share passwords or session tokens.
